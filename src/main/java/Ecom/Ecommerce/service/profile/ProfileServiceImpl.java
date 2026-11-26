@@ -37,4 +37,36 @@ public class ProfileServiceImpl implements ProfileService {
         }
         return profile;
     }
+
+    @Override
+    public ProfileResponse updateProfile(String username, Profile profile) throws Exception {
+        validateProfile(profile);
+
+        CustomerUser customerUser = userService.getExistingUser(username);
+        this.getProfileByUserId(customerUser.getId());
+
+        profile.setUserId(customerUser.getId());
+        profileRepo.updateProfile(profile);
+
+        return this.getProfile(username);
+    }
+
+    private void validateProfile(Profile profile) throws Exception {
+        if (isEmpty(profile.getFirstName()) || isEmpty(profile.getLastName())) {
+            throw new Exception("First name and last name are required");
+        }
+        if (isEmpty(profile.getEmail()) || !profile.getEmail().contains("@")) {
+            throw new Exception("A valid email is required");
+        }
+        if (isEmpty(profile.getPhone())) {
+            throw new Exception("Phone is required");
+        }
+        if (isEmpty(profile.getCountry()) || isEmpty(profile.getCity())) {
+            throw new Exception("Country and city are required");
+        }
+    }
+
+    private boolean isEmpty(String value) {
+        return value == null || value.trim().isEmpty();
+    }
 }

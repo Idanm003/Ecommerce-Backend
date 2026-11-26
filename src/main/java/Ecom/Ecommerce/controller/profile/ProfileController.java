@@ -1,12 +1,10 @@
 package Ecom.Ecommerce.controller.profile;
 
+import Ecom.Ecommerce.model.profile.Profile;
 import Ecom.Ecommerce.model.profile.ProfileResponse;
 import Ecom.Ecommerce.service.profile.ProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 
@@ -21,5 +19,11 @@ public class ProfileController {
     @CrossOrigin
     public ProfileResponse getProfile(Principal principal) {
         return profileService.getProfile(principal.getName());
+    }
+
+    @PutMapping(value = "/update")
+    @CrossOrigin
+    public ProfileResponse updateProfile(Principal principal, @RequestBody Profile profile) throws Exception {
+        return profileService.updateProfile(principal.getName(), profile);
     }
 }

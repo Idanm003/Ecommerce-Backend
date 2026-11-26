@@ -50,4 +50,25 @@ public class ProfileRepoImpl implements ProfileRepo {
             return null;
         }
     }
+
+    @Override
+    public void updateProfile(Profile profile) throws Exception {
+        String sql = "UPDATE " + tablesConfig.getProfiles() +
+                " SET first_name = ?, last_name = ?, email = ?, phone = ?, country = ?, city = ?" +
+                " WHERE user_id = ?";
+        try {
+            jdbcTemplate.update(
+                    sql,
+                    profile.getFirstName(),
+                    profile.getLastName(),
+                    profile.getEmail(),
+                    profile.getPhone(),
+                    profile.getCountry(),
+                    profile.getCity(),
+                    profile.getUserId()
+            );
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
 }

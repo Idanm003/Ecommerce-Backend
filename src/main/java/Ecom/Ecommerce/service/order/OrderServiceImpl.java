@@ -11,7 +11,7 @@ import Ecom.Ecommerce.service.profile.ProfileService;
 import Ecom.Ecommerce.service.user.UserService;
 import Ecom.Ecommerce.service.item.ItemService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.acls.model.NotFoundException;
+import Ecom.Ecommerce.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

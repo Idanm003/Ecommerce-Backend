@@ -3,7 +3,7 @@ package Ecom.Ecommerce.service.item;
 import Ecom.Ecommerce.model.item.Item;
 import Ecom.Ecommerce.repository.item.ItemRepo;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.acls.model.NotFoundException;
+import Ecom.Ecommerce.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

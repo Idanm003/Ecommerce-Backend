@@ -34,7 +34,7 @@ public class SecurityConfigure {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
-                        .requestMatchers("/api/profile").authenticated()
+                        .requestMatchers("/api/profile", "/api/profile/**").authenticated()
                         .requestMatchers("/api/user/**").authenticated()
                         .requestMatchers("/api/favorite/**").authenticated()
                         .requestMatchers("/api/order/**").authenticated()

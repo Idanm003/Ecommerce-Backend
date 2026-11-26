@@ -3,6 +3,7 @@ package Ecom.Ecommerce.service.user;
 import Ecom.Ecommerce.exceptions.NotFoundException;
 import Ecom.Ecommerce.model.user.CustomerUser;
 import Ecom.Ecommerce.model.user.CustomerUserRequest;
+import Ecom.Ecommerce.model.user.CustomerUserUpdateRequest;
 import Ecom.Ecommerce.repository.profile.ProfileRepo;
 import Ecom.Ecommerce.repository.user.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +45,27 @@ public class UserServiceImpl implements UserService {
             throw new NotFoundException("User " + username + " not found");
         }
         return customerUser;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateUser(String username, CustomerUserUpdateRequest customerUserUpdateRequest) throws Exception {
+        if (isEmpty(customerUserUpdateRequest.getUsername()) || isEmpty(customerUserUpdateRequest.getPassword())) {
+            throw new Exception("Username and password are required");
+        }
+
+        CustomerUser customerUser = this.getExistingUser(username);
+
+        if (!customerUser.getUsername().equals(customerUserUpdateRequest.getUsername())) {
+            CustomerUser existingUser = this.findUserByUsername(customerUserUpdateRequest.getUsername());
+            if (existingUser != null) {
+                throw new Exception("Username " + customerUserUpdateRequest.getUsername() + " is taken");
+            }
+        }
+
+        customerUser.setUsername(customerUserUpdateRequest.getUsername());
+        customerUser.setPassword(customerUserUpdateRequest.getPassword());
+        userRepo.updateUser(customerUser);
     }
 
     @Override

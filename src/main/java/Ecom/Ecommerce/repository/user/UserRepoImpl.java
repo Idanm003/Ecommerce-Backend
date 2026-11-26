@@ -52,6 +52,23 @@ public class UserRepoImpl implements UserRepo {
     }
 
     @Override
+    public void updateUser(CustomerUser customerUser) throws Exception {
+        String sql = "UPDATE " + tablesConfig.getUsers() +
+                " SET username = ?, password = ?" +
+                " WHERE id = ?";
+        try {
+            jdbcTemplate.update(
+                    sql,
+                    customerUser.getUsername(),
+                    customerUser.getPassword(),
+                    customerUser.getId()
+            );
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
+    @Override
     public void deleteUserById(Long id) throws Exception {
         String sql = "DELETE FROM " + tablesConfig.getUsers() + " WHERE id = ?";
         try {
