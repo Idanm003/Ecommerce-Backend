@@ -21,7 +21,7 @@ public class ProfileController {
         return profileService.getProfile(principal.getName());
     }
 
-    @PutMapping(value = "/update")
+    @PutMapping
     @CrossOrigin
     public ProfileResponse updateProfile(Principal principal, @RequestBody Profile profile) throws Exception {
         return profileService.updateProfile(principal.getName(), profile);
