@@ -18,7 +18,23 @@ INSERT INTO items (title, photo_url, price, stock) VALUES
 ('Ultrabook Laptop', '/items/laptop.svg', 1199.00, 5),
 ('Power Bank 20000mAh', '/items/powerbank.svg', 39.99, 50),
 ('HD Webcam', '/items/webcam.svg', 69.00, 3),
-('Audio Sunglasses', '/items/sunglasses.svg', 179.00, 7);
+('Audio Sunglasses', '/items/sunglasses.svg', 179.00, 7),
+('Graphics Card 16GB', '/items/graphics-card.png', 899.00, 6),
+('Processor 8-Core', '/items/processor.png', 379.00, 14),
+('ATX Motherboard', '/items/motherboard.png', 219.00, 9),
+('32GB DDR5 RAM Kit', '/items/ram.png', 129.99, 25),
+('1TB NVMe SSD', '/items/nvme-ssd.png', 89.99, 35),
+('850W Power Supply', '/items/power-supply.png', 139.00, 0),
+('Mid-Tower PC Case', '/items/pc-case.png', 109.00, 11),
+('CPU Liquid Cooler', '/items/cpu-cooler.png', 149.00, 2),
+('External SSD 2TB', '/items/external-ssd.png', 169.00, 18),
+('USB-C Hub 7-in-1', '/items/usb-hub.png', 45.99, 60),
+('Wi-Fi 6 Router', '/items/router.png', 159.00, 13),
+('4TB Hard Drive', '/items/hard-drive.png', 99.99, 20),
+('Gaming Chair', '/items/gaming-chair.png', 289.00, 4),
+('Monitor Arm', '/items/monitor-arm.png', 79.00, 16),
+('USB Desk Microphone', '/items/microphone.png', 119.00, 0),
+('XL Mouse Pad', '/items/mouse-pad.png', 24.99, 45);
 
 /*
 NEED TO UPDATE PHOTO_URL FOR ACTUAL IMAGE OF ITEMS
