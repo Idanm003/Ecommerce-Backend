@@ -51,7 +51,7 @@ The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:t
 - A user can delete their own account. `ON DELETE CASCADE` then removes everything linked to them: profile, favorites, orders and order items.
 
 ### Items and search
-- Each item has a title, photo, price in USD and the number of items in stock (12 items are seeded).
+- Each item has a title, photo, price in USD and the number of items in stock (28 items are seeded).
 - Search finds every item whose title contains the requested text, ignoring case. For example, `sun` finds *Audio Sunglasses*. An empty or missing `name` returns all items.
 - Items with 0 in stock are still returned, so the frontend can show "0 items left in stock".
 
@@ -91,6 +91,8 @@ The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:t
 | POST   | `/api/public/authenticate`        | public | Log in with `{ username, password }` and get `{ jwt }` |
 | POST   | `/api/public/user/create`         | public | Sign up                                                |
 | GET    | `/api/profile`                    | user   | Current user's profile                                 |
+| PUT    | `/api/profile`                    | user   | Update my details (name, email, phone, country, city)  |
+| PUT    | `/api/user/update`                | user   | Change my username and password, returns a new `{ jwt }` |
 | DELETE | `/api/user/delete`                | user   | Delete my account and all of my data                   |
 | GET    | `/api/public/item/all`            | public | All items                                              |
 | GET    | `/api/public/item/search?name=`   | public | Search items by name                                   |
