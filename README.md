@@ -8,7 +8,7 @@ The React frontend is in [Ecommerce-Frontend](https://github.com/Idanm003/Ecomme
 
 - **Java 17**
 - **Spring Boot 4.2** (Web MVC, JDBC, Security)
-- **Spring Security + JWT** (`jjwt 0.9.1`), stateless authentication
+- **Spring Security + JWT** (`jjwt 0.9.1`), stateless authentication with an HttpOnly cookie
 - **H2** in-memory database (MySQL mode) with the H2 console
 - **JdbcTemplate + RowMappers** for all data access (no ORM)
 - **Gradle** (wrapper included)
@@ -78,8 +78,12 @@ The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:t
 - Order lines keep the item's price from when it was added, so a CLOSE order never changes.
 
 ### Security
-- `POST /api/public/authenticate` returns a JWT, which is valid for 10 hours.
-- `JwtRequestFilter` reads the `Authorization: Bearer <jwt>` header on every request.
+- `POST /api/public/authenticate` creates a JWT, which is valid for 10 hours. The server saves it in a cookie named `jwt` (`Set-Cookie: jwt=...; HttpOnly; Path=/; Max-Age=36000`) and also returns it in the body as `{ jwt }`.
+- The cookie is **HttpOnly**, so JavaScript in the browser can't read it and a script injected into the page (XSS) can't steal the token. The browser sends the cookie automatically with every request.
+- `JwtRequestFilter` checks every request for a token. It first looks for an `Authorization: Bearer <jwt>` header (useful in Postman), and if there isn't one it reads the `jwt` cookie.
+- `POST /api/public/logout` deletes the cookie by sending it again with `Max-Age=0`. JavaScript can't delete an HttpOnly cookie, so logout has to go through the server.
+- Changing the username or password (`PUT /api/user/update`) creates a new token and replaces the cookie, because the token contains the username. Deleting the account also deletes the cookie.
+- `CookieUtil` holds all the cookie code (add, delete and read the `jwt` cookie). The cookie's `Secure` flag is off because the project runs on `http://localhost`. It should be turned on when the site runs on HTTPS.
 - `/api/public/**` is open to everyone. `/api/profile`, `/api/user/**`, `/api/favorite/**` and `/api/order/**` need a logged-in user.
 - Controllers get the current user from `Principal`, so a user can only ever reach their own favorites and orders.
 - Passwords are currently stored as plain text (`NoOpPasswordEncoder`).
@@ -88,12 +92,13 @@ The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:t
 
 | Method | Path                              | Auth   | Description                                            |
 |--------|-----------------------------------|--------|--------------------------------------------------------|
-| POST   | `/api/public/authenticate`        | public | Log in with `{ username, password }` and get `{ jwt }` |
+| POST   | `/api/public/authenticate`        | public | Log in with `{ username, password }`. Sets the `jwt` cookie and returns `{ jwt }` |
+| POST   | `/api/public/logout`              | public | Log out (deletes the `jwt` cookie)                     |
 | POST   | `/api/public/user/create`         | public | Sign up                                                |
 | GET    | `/api/profile`                    | user   | Current user's profile                                 |
 | PUT    | `/api/profile`                    | user   | Update my details (name, email, phone, country, city)  |
-| PUT    | `/api/user/update`                | user   | Change my username and password, returns a new `{ jwt }` |
-| DELETE | `/api/user/delete`                | user   | Delete my account and all of my data                   |
+| PUT    | `/api/user/update`                | user   | Change my username and password. Replaces the cookie and returns a new `{ jwt }` |
+| DELETE | `/api/user/delete`                | user   | Delete my account and all of my data (also deletes the cookie) |
 | GET    | `/api/public/item/all`            | public | All items                                              |
 | GET    | `/api/public/item/search?name=`   | public | Search items by name                                   |
 | GET    | `/api/public/item/{itemId}`       | public | One item                                               |
@@ -142,7 +147,7 @@ Order response:
 - `NotFoundException` gives **404**. Examples: an item that doesn't exist, someone else's order, no open order.
 - Any other exception gives **400**. Examples: username taken, item already in favorites, not enough stock.
 - A failed login returns **403** "Incorrect username or password".
-- Calling a protected endpoint without a valid token returns **403**.
+- Calling a protected endpoint without a valid token (no cookie and no `Authorization` header, or an expired token) returns **403**.
 
 ## Database
 
@@ -170,7 +175,7 @@ src/main/java/Ecom/Ecommerce/
 ├── repository/      *Repo interfaces + *RepoImpl (JdbcTemplate) + *Mapper (RowMapper)
 ├── model/           user, profile, item, order (incl. OrderStatus enum)
 ├── security/        SecurityConfigure, CustomerUserDetailsService, filter/JwtRequestFilter, model/
-├── utils/           JwtUtil
+├── utils/           JwtUtil, CookieUtil
 └── exceptions/      NotFoundException, GlobalExceptionHandler
 src/main/resources/
 ├── application.yaml
