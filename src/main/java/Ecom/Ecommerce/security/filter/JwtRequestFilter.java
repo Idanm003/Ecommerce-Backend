@@ -1,6 +1,7 @@
 package Ecom.Ecommerce.security.filter;
 
 import Ecom.Ecommerce.security.CustomerUserDetailsService;
+import Ecom.Ecommerce.utils.CookieUtil;
 import Ecom.Ecommerce.utils.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -35,6 +36,11 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         try {
             if (authorizationParams != null && authorizationParams.startsWith("Bearer ")) {
                 jwt = authorizationParams.substring(7);
+            } else {
+                jwt = CookieUtil.getJwtFromCookie(request);
+            }
+
+            if (jwt != null && !jwt.isEmpty()) {
                 username = jwtUtil.extractUsername(jwt);
             }
 
@@ -47,7 +53,6 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                             null,
                             userDetails.getAuthorities()
                     );
-
                     usernamePasswordAuthenticationToken.
                             setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
