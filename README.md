@@ -194,6 +194,15 @@ Tables are created in `schema.sql` and seeded in `data.sql`. Table names are con
 
 All foreign keys to `users` and `orders` use `ON DELETE CASCADE`.
 
+## Testing
+
+Unit tests use **JUnit 5**, **Mockito** and **AssertJ**. Each service is tested on its own, with its repositories replaced by Mockito mocks, so no database is needed.
+
+- `ItemServiceImplTest`: finding items, missing items (404) and search.
+- `OrderServiceImplTest`: out-of-stock items, removing items, deleting an empty order, paying with and without enough stock, and blocking access to another user's order.
+- `EcommerceApplicationTests`: checks that the whole app starts, using its own in-memory H2 database.
+
+Run all tests with `./gradlew test` (on Windows, `.\gradlew.bat test`).
 ## Project Structure
 
 ```
