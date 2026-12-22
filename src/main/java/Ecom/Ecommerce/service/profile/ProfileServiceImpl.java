@@ -6,6 +6,7 @@ import Ecom.Ecommerce.model.profile.ProfileResponse;
 import Ecom.Ecommerce.model.user.CustomerUser;
 import Ecom.Ecommerce.repository.profile.ProfileRepo;
 import Ecom.Ecommerce.service.user.UserService;
+import Ecom.Ecommerce.utils.EmailUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +56,7 @@ public class ProfileServiceImpl implements ProfileService {
         if (isEmpty(profile.getFirstName()) || isEmpty(profile.getLastName())) {
             throw new Exception("First name and last name are required");
         }
-        if (isEmpty(profile.getEmail()) || !profile.getEmail().contains("@")) {
+        if (!EmailUtil.isValidEmail(profile.getEmail())) {
             throw new Exception("A valid email is required");
         }
         if (isEmpty(profile.getPhone())) {

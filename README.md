@@ -9,7 +9,7 @@ The React frontend is in [Ecommerce-Frontend](https://github.com/Idanm003/Ecomme
 - **Java 17**
 - **Spring Boot 4.2** (Web MVC, JDBC, Security)
 - **Spring Security + JWT** (`jjwt 0.9.1`), stateless authentication with an HttpOnly cookie
-- **H2** in-memory database (MySQL mode) with the H2 console
+- **H2** database saved to a file (MySQL mode) with the H2 console
 - **JdbcTemplate + RowMappers** for all data access (no ORM)
 - **Gradle** (wrapper included)
 
@@ -32,7 +32,9 @@ The React frontend is in [Ecommerce-Frontend](https://github.com/Idanm003/Ecomme
    On Windows (PowerShell), use `.\gradlew.bat bootRun`.
 
 The API starts on `http://localhost:8080`.
-The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:testdb`, user `sa`, empty password).
+The H2 console is at `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:file:./data/shopdb;MODE=MySQL`, user `sa`, empty password).
+
+The database is saved in the `data` folder (git-ignored), so users, orders and favorites are kept between restarts. The sample data in `data.sql` loads only on the first start. To start over with a fresh database, stop the app and delete the `data` folder.
 
 **Demo users** (from `data.sql`):
 

@@ -1,4 +1,4 @@
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(100) NOT NULL DEFAULT '',
@@ -7,7 +7,7 @@ CREATE TABLE users (
     permissions VARCHAR(50) NOT NULL DEFAULT ''
 );
 
-CREATE TABLE profile (
+CREATE TABLE IF NOT EXISTS profile (
     user_id INT PRIMARY KEY,
     first_name VARCHAR(100) NOT NULL DEFAULT '',
     last_name VARCHAR(100) NOT NULL DEFAULT '',
@@ -18,7 +18,7 @@ CREATE TABLE profile (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE items (
+CREATE TABLE IF NOT EXISTS items (
     item_id INT PRIMARY KEY AUTO_INCREMENT,
     title VARCHAR(150) NOT NULL,
     photo_url VARCHAR(255) NOT NULL,
@@ -27,7 +27,7 @@ CREATE TABLE items (
     CHECK (stock >= 0)
 );
 
-CREATE TABLE favorites (
+CREATE TABLE IF NOT EXISTS favorites (
     user_id INT NOT NULL,
     item_id INT NOT NULL,
     PRIMARY KEY (user_id, item_id),
@@ -35,7 +35,7 @@ CREATE TABLE favorites (
     FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE CASCADE
 );
 
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
     order_id INT PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
     order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -46,7 +46,7 @@ CREATE TABLE orders (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
     order_id INT NOT NULL,
     item_id INT NOT NULL,
     quantity INT NOT NULL DEFAULT 1,

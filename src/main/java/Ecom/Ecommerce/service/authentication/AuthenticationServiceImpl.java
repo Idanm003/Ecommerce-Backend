@@ -1,5 +1,6 @@
 package Ecom.Ecommerce.service.authentication;
 
+import Ecom.Ecommerce.exceptions.LoginFailedException;
 import Ecom.Ecommerce.security.CustomerUserDetailsService;
 import Ecom.Ecommerce.security.model.AuthenticationRequest;
 import Ecom.Ecommerce.security.model.AuthenticationResponse;
@@ -32,7 +33,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                     )
             );
         } catch (Exception e) {
-            throw new Exception("Incorrect username or password");
+            throw new LoginFailedException("Incorrect username or password");
         }
 
         UserDetails userDetails = customerUserDetailsService.loadUserByUsername(authenticationRequest.getUsername());

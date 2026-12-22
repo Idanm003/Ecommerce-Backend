@@ -1,12 +1,19 @@
-INSERT INTO users (username, password, active, roles, permissions) VALUES
+SET @first_start = (SELECT COUNT(*) FROM items) = 0;
+
+INSERT INTO users (username, password, active, roles, permissions)
+SELECT * FROM (VALUES
 ('Idan', '1234', 1, 'ADMIN', ''),
-('Dana', '1234', 1, 'USER', '');
+('Dana', '1234', 1, 'USER', '')
+) WHERE @first_start;
 
-INSERT INTO profile (user_id, first_name, last_name, email, phone, country, city) VALUES
+INSERT INTO profile (user_id, first_name, last_name, email, phone, country, city)
+SELECT * FROM (VALUES
 (1, 'Idan', 'Magen', 'Idan@example.com', '050-1234567', 'Israel', 'Tel Aviv'),
-(2, 'Dana', 'Levi', 'DLevi@example.com', '052-7654321', 'Israel', 'Haifa');
+(2, 'Dana', 'Levi', 'DLevi@example.com', '052-7654321', 'Israel', 'Haifa')
+) WHERE @first_start;
 
-INSERT INTO items (title, photo_url, price, stock) VALUES
+INSERT INTO items (title, photo_url, price, stock)
+SELECT * FROM (VALUES
 ('Wireless Headphones', '/items/headphones.svg', 149.99, 25),
 ('Wireless Earbuds', '/items/earbuds.svg', 89.99, 10),
 ('Bluetooth Speaker', '/items/speaker.svg', 59.90, 30),
@@ -34,15 +41,22 @@ INSERT INTO items (title, photo_url, price, stock) VALUES
 ('Gaming Chair', '/items/gaming-chair.svg', 289.00, 4),
 ('Monitor Arm', '/items/monitor-arm.svg', 79.00, 16),
 ('USB Desk Microphone', '/items/microphone.svg', 119.00, 0),
-('XL Mouse Pad', '/items/mouse-pad.svg', 24.99, 45);
+('XL Mouse Pad', '/items/mouse-pad.svg', 24.99, 45)
+) WHERE @first_start;
 
-INSERT INTO favorites (user_id, item_id) VALUES
+INSERT INTO favorites (user_id, item_id)
+SELECT * FROM (VALUES
 (1, 1),
-(1, 7);
+(1, 7)
+) WHERE @first_start;
 
-INSERT INTO orders (user_id, order_date, shipping_address, total_price, status) VALUES
-(1, '2026-11-01 10:30:00', 'Tel Aviv, Israel', 209.87, 'CLOSE');
+INSERT INTO orders (user_id, order_date, shipping_address, total_price, status)
+SELECT * FROM (VALUES
+(1, '2026-11-01 10:30:00', 'Tel Aviv, Israel', 209.87, 'CLOSE')
+) WHERE @first_start;
 
-INSERT INTO order_items (order_id, item_id, quantity, price) VALUES
+INSERT INTO order_items (order_id, item_id, quantity, price)
+SELECT * FROM (VALUES
 (1, 3, 1, 59.90),
-(1, 5, 3, 49.99);
+(1, 5, 3, 49.99)
+) WHERE @first_start;

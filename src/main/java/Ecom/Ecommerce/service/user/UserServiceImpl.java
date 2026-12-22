@@ -6,6 +6,7 @@ import Ecom.Ecommerce.model.user.CustomerUserRequest;
 import Ecom.Ecommerce.model.user.CustomerUserUpdateRequest;
 import Ecom.Ecommerce.repository.profile.ProfileRepo;
 import Ecom.Ecommerce.repository.user.UserRepo;
+import Ecom.Ecommerce.utils.EmailUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -81,7 +82,7 @@ public class UserServiceImpl implements UserService {
         if (isEmpty(request.getFirstName()) || isEmpty(request.getLastName())) {
             throw new Exception("First name and last name are required");
         }
-        if (isEmpty(request.getEmail()) || !request.getEmail().contains("@")) {
+        if (!EmailUtil.isValidEmail(request.getEmail())) {
             throw new Exception("A valid email is required");
         }
         if (isEmpty(request.getPhone())) {
