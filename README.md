@@ -11,6 +11,8 @@ The React frontend is in [Ecommerce-Frontend](https://github.com/Idanm003/Ecomme
 - **Spring Security + JWT** (`jjwt 0.9.1`), stateless authentication with an HttpOnly cookie
 - **H2** database saved to a file (MySQL mode) with the H2 console
 - **JdbcTemplate + RowMappers** for all data access (no ORM)
+- **Spring Cache** with **Redis** for the item list (Redis only when running in Docker)
+- **Docker & Docker Compose** (optional way to run the backend with Redis)
 - **Gradle** (wrapper included)
 
 ## Getting Started
@@ -45,10 +47,25 @@ The database is saved in the `data` folder (git-ignored), so users, orders and f
 
 `Idan` (role `ADMIN`) starts with 2 favorites and one CLOSE order. `Dana` (role `USER`) starts with no data. Users who sign up get the `USER` role.
 
+### Run with Docker (optional)
+
+Requires Docker Desktop and the same `.env` file.
+
+```
+docker compose up --build
+```
+
+This starts two containers: the backend on port 8080 and Redis on port 6379. Compose turns on the `docker` Spring profile, which stores the item cache in Redis. The `data` folder is mounted into the container, so the database is shared with a normal `bootRun`.
+
+Stop with Ctrl+C, or run `docker compose down`.
+
+To see the cache: `docker compose exec redis redis-cli KEYS "*"` shows `items::SimpleKey []` after the item list has been loaded once.
+
 ## Project Logic
 
 ### Users
 - A user signs up with username, password, first name, last name, email, phone, country and city.
+- The email must have a real email format (for example `name@domain.com`). `EmailUtil` checks it with one regular expression, used by both sign-up and profile update, so a value like `email@` is rejected.
 - Login details are stored in `users`. Personal details are stored in `profile`, linked by `user_id`.
 - A user can delete their own account. `ON DELETE CASCADE` then removes everything linked to them: profile, favorites, orders and order items.
 
@@ -56,6 +73,7 @@ The database is saved in the `data` folder (git-ignored), so users, orders and f
 - Each item has a title, photo, price in USD and the number of items in stock (28 items are seeded).
 - Search finds every item whose title contains the requested text, ignoring case. For example, `sun` finds *Audio Sunglasses*. An empty or missing `name` returns all items.
 - Items with 0 in stock are still returned, so the frontend can show "0 items left in stock".
+- The full item list is cached (see **Caching** below).
 
 ### Favorites
 - Only logged-in users can see or change their favorites.
@@ -73,7 +91,7 @@ The database is saved in the `data` folder (git-ignored), so users, orders and f
 - **One TEMP order per user.** Adding the first item creates it automatically. Its shipping address is copied from the user's profile ("City, Country") and its date is the creation time.
 - **Add / remove items.** Order lines have a quantity. Adding the same item again adds 1, and the quantity can never be more than the stock.
 - **Empty order.** When the last item is removed, the TEMP order is deleted completely and the response body is empty.
-- **Payment.** Stock goes down only when paying, in one transaction (`@Transactional`). Each line runs `UPDATE ... SET stock = stock - ? WHERE stock >= ?`. If any item doesn't have enough stock, the whole payment rolls back. Otherwise, the order becomes **CLOSE** and the user can start a new TEMP order.
+- **Payment.** Stock goes down only when paying, in one transaction (`@Transactional`). Each line runs `UPDATE ... SET stock = stock - ? WHERE stock >= ?`. If any item doesn't have enough stock, the whole payment rolls back. Otherwise, the order becomes **CLOSE**, the item cache is cleared so the new stock shows, and the user can start a new TEMP order.
 - **CLOSE orders can't be changed**, because every change goes through the user's TEMP order.
 - **Order list.** The TEMP order always comes first, then the CLOSE orders from newest to oldest.
 - Each order saves its id, user id, date, shipping address, total price and status (`OrderStatus` enum: `TEMP`, `CLOSE`).
@@ -89,6 +107,16 @@ The database is saved in the `data` folder (git-ignored), so users, orders and f
 - `/api/public/**` is open to everyone. `/api/profile`, `/api/user/**`, `/api/favorite/**` and `/api/order/**` need a logged-in user.
 - Controllers get the current user from `Principal`, so a user can only ever reach their own favorites and orders.
 - Passwords are currently stored as plain text (`NoOpPasswordEncoder`).
+
+## Caching
+
+- `getAllItems()` in `ItemServiceImpl` is marked `@Cacheable("items")`. The first call reads the database and saves the list, and later calls return the saved list.
+- `payOrder()` in `OrderServiceImpl` is marked `@CacheEvict(value = "items", allEntries = true)`. Paying is the only action that changes stock, so it clears the cache. If the payment fails, the cache is kept.
+- Where the cache lives depends on the Spring profile:
+   - default (`bootRun`): `spring.cache.type: simple`, an in-memory map inside the app. No Redis is needed.
+   - `docker` profile (`application-docker.yaml`): `spring.cache.type: redis`, stored in the Redis container, with a 10-minute time-to-live as a safety net.
+- `Item` implements `Serializable`, because Redis stores objects as bytes.
+- Single items (`getItemById`) are not cached, so stock checks when adding to an order always read the database.
 
 ## API Endpoints
 
@@ -144,11 +172,11 @@ Order response:
 
 ## Error Handling
 
-`GlobalExceptionHandler` (`@RestControllerAdvice`) returns a plain-text message:
+All controllers follow the same pattern: they return their own types and don't catch exceptions. `GlobalExceptionHandler` (`@RestControllerAdvice`) turns every exception into a plain-text message:
 
 - `NotFoundException` gives **404**. Examples: an item that doesn't exist, someone else's order, no open order.
 - Any other exception gives **400**. Examples: username taken, item already in favorites, not enough stock.
-- A failed login returns **403** "Incorrect username or password".
+- `LoginFailedException` gives **403** "Incorrect username or password" for a failed login.
 - Calling a protected endpoint without a valid token (no cookie and no `Authorization` header, or an expired token) returns **403**.
 
 ## Database
@@ -177,12 +205,16 @@ src/main/java/Ecom/Ecommerce/
 ├── repository/      *Repo interfaces + *RepoImpl (JdbcTemplate) + *Mapper (RowMapper)
 ├── model/           user, profile, item, order (incl. OrderStatus enum)
 ├── security/        SecurityConfigure, CustomerUserDetailsService, filter/JwtRequestFilter, model/
-├── utils/           JwtUtil, CookieUtil
-└── exceptions/      NotFoundException, GlobalExceptionHandler
+├── utils/           JwtUtil, CookieUtil, EmailUtil
+└── exceptions/      NotFoundException, LoginFailedException, GlobalExceptionHandler
 src/main/resources/
-├── application.yaml
+├── application.yaml          default settings (simple cache)
+├── application-docker.yaml   docker profile (Redis cache)
 ├── schema.sql
 └── data.sql
+Dockerfile                    multi-stage build: JDK builds the jar, JRE runs it
+docker-compose.yml            backend + Redis
+.dockerignore
 ```
 
 The code follows a layered architecture: **Controller → Service → Repository → Mapper**. Services and repositories each have an interface and an implementation. Mappers implement Spring's `RowMapper`.
