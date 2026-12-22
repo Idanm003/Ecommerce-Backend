@@ -15,6 +15,9 @@ spring:
     init:
       mode: always
 
+  cache:
+    type: simple
+
   h2:
     console:
       enabled: true
@@ -34,3 +37,8 @@ shop:
     favorites: favorites
     orders: orders
     order-items: order_items
+
+management:
+  health:
+    redis:
+      enabled: false

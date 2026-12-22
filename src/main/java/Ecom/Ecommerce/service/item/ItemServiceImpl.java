@@ -4,6 +4,7 @@ import Ecom.Ecommerce.model.item.Item;
 import Ecom.Ecommerce.repository.item.ItemRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import Ecom.Ecommerce.exceptions.NotFoundException;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public class ItemServiceImpl implements ItemService {
     private ItemRepo itemRepo;
 
     @Override
+    @Cacheable(value = "items")
     public List<Item> getAllItems() {
         return itemRepo.getAllItems();
     }

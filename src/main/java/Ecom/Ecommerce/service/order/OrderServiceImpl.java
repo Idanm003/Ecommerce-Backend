@@ -12,6 +12,7 @@ import Ecom.Ecommerce.service.user.UserService;
 import Ecom.Ecommerce.service.item.ItemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import Ecom.Ecommerce.exceptions.NotFoundException;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -123,6 +124,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = "items", allEntries = true)
     public OrderResponse payOrder(String username) throws Exception {
         Order tempOrder = getExistingTempOrder(username);
         List<OrderItem> orderItems = orderItemRepo.getOrderItemsByOrderId(tempOrder.getOrderId());

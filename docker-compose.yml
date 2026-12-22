@@ -11,7 +11,7 @@ services:
     env_file:
       - .env
     environment:
-      SPRING_PROFILE_ACTIVE: docker
+      SPRING_PROFILES_ACTIVE: docker
     volumes:
       - ./data:/app/data
     depends_on:

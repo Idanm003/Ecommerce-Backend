@@ -1,6 +1,8 @@
 package Ecom.Ecommerce.model.item;
 
-public class Item {
+import java.io.Serializable;
+
+public class Item implements Serializable {
     private Integer itemId;
     private String title;
     private String photoUrl;
